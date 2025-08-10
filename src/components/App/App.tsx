@@ -2,7 +2,7 @@ import toast from "react-hot-toast";
 import { fetchMovies } from "../../services/movieService";
 import type { FetchMoviesResponse } from "../../services/movieService";
 import type { Movie } from "../../types/movie";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import SearchBar from "../SearchBar/SearchBar";
 import Loader from "../Loader/Loader";
@@ -37,6 +37,12 @@ export default function App() {
     setSelectedMovie(null);
   };
 
+  useEffect(() => {
+    if (!isLoading && !isError && query && data && data.results.length === 0) {
+      toast.error("No movies found for your request.");
+    }
+  }, [data, isLoading, isError, query]);
+
   return (
     <>
       <SearchBar onSubmit={handleSearch} />
@@ -46,8 +52,6 @@ export default function App() {
 
       {!isLoading && !isError && data && (
         <>
-          {data.results.length === 0 &&
-            toast.error("No movies found for your request.")}
           {data.total_pages > 1 && (
             <ReactPaginate
               pageCount={data.total_pages}
